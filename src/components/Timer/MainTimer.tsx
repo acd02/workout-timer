@@ -68,7 +68,7 @@ export function MainTimer() {
         <AnimatedProgress width={width} height={height} progress={progress} />
 
         <div
-          className="flex justify-evenly rounded-md p-4 text-8xl tabular-nums"
+          className="flex justify-evenly rounded-2xl p-4 text-8xl tabular-nums"
           {...api.getAreaProps()}
         >
           <div {...api.getItemProps({ type: 'minutes' })}>

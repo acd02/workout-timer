@@ -2,7 +2,7 @@ export const BASE_64_MP3 = `//vQRAAAAAAAaQUAAAgAAA0goAABFaWbW7lKAAK0s2t3KUAAH4/H
 
 export const PREFIXED_STEP = {
   minutes: 0,
-  seconds: 5,
+  seconds: 10,
   label: 'Getting Ready',
   equipment: '',
 }
