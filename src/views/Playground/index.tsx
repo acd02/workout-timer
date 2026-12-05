@@ -4,9 +4,10 @@ import { buttonGroup } from '@styles/button'
 import { objectKeys } from '@utils/object'
 import { SubmitEvent, useState } from 'react'
 
+import { ironCardioTwentyFive } from './workouts/IronCardioTwentyFive'
 import { allAboutBTabatas } from './workouts/allAboutBTabatas'
-import {emomB } from './workouts/emomB'
 import { bringOnTheBurpeesTabatas } from './workouts/bringOnTheBurpeesTabatas'
+import { emomB } from './workouts/emomB'
 // import { cardioCoreCraze } from './workouts/cardioCoreCraze'
 // import { championsCircuit } from './workouts/championsCircuit'
 // import { crazyCardioCircuits } from './workouts/crazyCardioCircuits'
@@ -25,7 +26,6 @@ import { hopItLikeItsHot } from './workouts/hopItLikeItsHot'
 import { hoppingForHeartHealth } from './workouts/hoppingForHeartHealth'
 import { intense } from './workouts/intense'
 import { ironCardioTwenty } from './workouts/ironCardioTwenty'
-import { ironCardioTwentyFive } from './workouts/IronCardioTwentyFive'
 import { jingleJumpLegBlitz } from './workouts/jingleJumpLegBlitz'
 import { jumpAndPlankTabatas } from './workouts/jumpAndPlankTabatas'
 import { justAMinute } from './workouts/justAMinute'
@@ -266,7 +266,7 @@ function Playground() {
       case step === 'workout' && !!selectedWorkout:
         return (
           <div className="flex flex-col gap-y-10 px-2 py-8">
-            <Timer blocks={workoutsLookup[selectedWorkout].workout} />
+            <Timer workout={workoutsLookup[selectedWorkout].workout} />
           </div>
         )
 

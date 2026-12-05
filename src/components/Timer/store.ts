@@ -1,6 +1,6 @@
 import { proxy } from 'valtio'
 
-import { Block, FlatStep } from './types'
+import { Block, FlatStep, Step } from './types'
 import { getTotalDurationSeconds } from './utils'
 
 interface State {
@@ -16,8 +16,19 @@ interface State {
 }
 
 export const actions = {
-  initializeStore: ({ allSteps, blocks }: { allSteps: FlatStep[]; blocks: Block[] }) => {
-    state.totalWorkoutSeconds = getTotalDurationSeconds(blocks)
+  initializeStore: ({
+    allSteps,
+    blocks,
+    prefixedStepDuration,
+  }: {
+    allSteps: FlatStep[]
+    blocks: Block[]
+    prefixedStepDuration: Omit<Step, 'label'>
+  }) => {
+    state.totalWorkoutSeconds = getTotalDurationSeconds(
+      blocks,
+      prefixedStepDuration.minutes * 60 + prefixedStepDuration.seconds
+    )
     state.isStoreInitialized = true
     state.allSteps = allSteps
     state.flatStepsLength = allSteps.length - 2

@@ -1,7 +1,9 @@
-import { PREFIXED_STEP } from './constants'
 import type { Block } from './types'
 
-export function getTotalDurationSeconds(exercises: Block[]): number {
+export function getTotalDurationSeconds(
+  exercises: Block[],
+  prefixedStepDurationSecons: number
+): number {
   const totalSeconds = exercises.reduce((acc, block) => {
     const blockSeconds = block.steps.reduce(
       (stepAcc, step) => stepAcc + step.minutes * 60 + step.seconds,
@@ -10,7 +12,7 @@ export function getTotalDurationSeconds(exercises: Block[]): number {
     return acc + blockSeconds
   }, 0)
 
-  return totalSeconds + PREFIXED_STEP.seconds
+  return totalSeconds + prefixedStepDurationSecons
 }
 
 export function formatNextDuration({
