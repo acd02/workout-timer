@@ -9,10 +9,6 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: '@utils',
-        replacement: fileURLToPath(new URL('./src/utils', import.meta.url)),
-      },
-      {
         find: '@components',
         replacement: fileURLToPath(new URL('./src/components', import.meta.url)),
       },
