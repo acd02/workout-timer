@@ -1,4 +1,4 @@
-import type { Workout } from '@components/Timer/types'
+import type { Workout } from '@components/Timer/lib/types'
 
 export type Program = 'custom' | 'lean' | 'strong' | 'mixed'
 

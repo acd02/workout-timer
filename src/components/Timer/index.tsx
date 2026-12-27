@@ -1,68 +1,49 @@
-import { useEffect } from 'react'
-import { useSnapshot } from 'valtio'
+import { useWakeLock } from '@hooks/useWakeLock'
+import { useMemo, useReducer } from 'react'
 
 import { MainTimer } from './MainTimer'
 import { RemainingTimer } from './RemainingTimer'
 import { StepInfo } from './StepInfo'
-import { PREFIXED_STEP, SUFFIXED_STEP } from './constants'
-import { actions, state } from './store'
-import { Workout } from './types'
+import { createInitialState, selectStepInfo, timerReducer } from './lib/reducer'
+import type { Workout } from './lib/types'
+import { useStepTimer } from './lib/useStepTimer'
 
 interface Props {
   workout: Workout
 }
 
+/**
+ * The state is built once from `workout`. Remount with a `key` to switch to another
+ * workout.
+ */
 export function Timer({ workout }: Props) {
-  const { blocks, prefixedStep: customPrefixedStep } = workout
-  const snap = useSnapshot(state)
+  const [state, dispatch] = useReducer(timerReducer, workout, createInitialState)
+  // The timer re-renders on every tick, but the state only changes on step changes
+  const stepInfo = useMemo(() => selectStepInfo(state), [state])
+  const { api, controls, currentMs, remainingMs, progress } = useStepTimer(
+    state,
+    stepInfo,
+    dispatch
+  )
 
-  if (!snap.isStoreInitialized) {
-    const flatSteps = blocks.flatMap(block =>
-      block.steps.map(step => ({ ...step, equipment: block.equipment }))
-    )
+  const isDone = state.status === 'done'
+  useWakeLock(!isDone)
 
-    const prefixedStep = {
-      seconds: customPrefixedStep?.seconds || PREFIXED_STEP.seconds,
-      minutes: customPrefixedStep?.minutes || PREFIXED_STEP.minutes,
-      label: PREFIXED_STEP.label,
-      equipment: PREFIXED_STEP.equipment,
-    }
-
-    const allSteps = [prefixedStep, ...flatSteps, SUFFIXED_STEP]
-    actions.initializeStore({
-      allSteps,
-      blocks,
-      prefixedStepDuration: {
-        minutes: prefixedStep.minutes,
-        seconds: prefixedStep.seconds,
-      },
-    })
-  }
-
-  useEffect(function toggleWakeLock() {
-    let wakeLock: WakeLockSentinel | null = null
-
-    const startWakeLock = async () => {
-      try {
-        wakeLock = await navigator.wakeLock.request('screen')
-      } catch (_err) {
-        const err = _err as Error
-        console.error(`${err.name}, ${err.message}`)
-      }
-    }
-
-    startWakeLock()
-
-    return () => {
-      wakeLock?.release()
-    }
-  }, [])
+  if (isDone)
+    return <div className="mt-20 h-1/4 animate-bounce text-center text-8xl">🎉</div>
 
   return (
     <>
-      <MainTimer />
-      <StepInfo />
-      <RemainingTimer />
+      <MainTimer
+        api={api}
+        controls={controls}
+        status={state.status}
+        currentMs={currentMs}
+        progress={progress}
+        stepIndex={state.activeIndex}
+      />
+      <StepInfo {...stepInfo} />
+      <RemainingTimer remainingMs={remainingMs} />
     </>
   )
 }

@@ -1,6 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react'
-
 interface Props {
+  /** Elapsed fraction, between 0 and 1 */
   progress: number
   width: number | null
   height: number | null
@@ -12,8 +11,6 @@ const STROKE_WIDTH = 10
 const RADIUS = CARD_RADIUS - STROKE_WIDTH / 2
 
 export function AnimatedProgress({ progress, width, height }: Props) {
-  const shouldReduceMotion = useReducedMotion()
-
   if (width === null || height === null) return null
 
   const inset = STROKE_WIDTH / 2 // inset so the stroke isn't clipped
@@ -41,17 +38,14 @@ export function AnimatedProgress({ progress, width, height }: Props) {
       viewBox={`0 0 ${width} ${height}`}
     >
       <path d={d} fill="none" className="stroke-gray-200" strokeWidth={STROKE_WIDTH} />
-      <motion.path
+      <path
         d={d}
         fill="none"
-        className="stroke-green-500"
+        className="stroke-green-500 transition-[stroke-dashoffset] duration-100 ease-linear motion-reduce:transition-none"
         strokeWidth={STROKE_WIDTH}
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: progress }}
-        transition={{
-          duration: progress > 0 && !shouldReduceMotion ? 1 : 0,
-          ease: 'linear',
-        }}
+        pathLength={1}
+        strokeDasharray={1}
+        strokeDashoffset={1 - Math.min(1, Math.max(0, progress))}
       />
     </svg>
   )

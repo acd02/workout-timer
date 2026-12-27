@@ -1,4 +1,4 @@
-import { getTotalDurationSeconds } from '@components/Timer/utils'
+import { getTotalDurationSeconds } from '@components/Timer/lib/time'
 import { sortBy } from 'es-toolkit'
 
 import type { Program, WorkoutEntry } from './types'

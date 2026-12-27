@@ -16,6 +16,10 @@ export default defineConfig({
         find: '@styles',
         replacement: fileURLToPath(new URL('./src/styles', import.meta.url)),
       },
+      {
+        find: '@hooks',
+        replacement: fileURLToPath(new URL('./src/hooks', import.meta.url)),
+      },
     ],
   },
 })

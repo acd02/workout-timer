@@ -1,35 +1,33 @@
-import { useSnapshot } from 'valtio'
+import type { StepInfo as StepInfoProps } from './lib/reducer'
+import { formatNextDuration } from './lib/time'
 
-import { state } from './store'
-import { formatNextDuration } from './utils'
+type Props = Pick<
+  StepInfoProps,
+  'activeStep' | 'nextStep' | 'currentRound' | 'totalRounds'
+>
 
-export function StepInfo() {
-  const snap = useSnapshot(state)
-
-  if (!snap.activeStep) return null
-
-  const nextRoundBlock = snap.nextStep ? (
-    <p className="text-8xl">
-      next: {snap.nextStep.label}{' '}
-      <span className="text-6xl">
-        {snap.nextStep.label !== 'Done' &&
-          formatNextDuration({
-            minutes: snap.nextStep.minutes,
-            seconds: snap.nextStep.seconds,
-          })}
-      </span>
-    </p>
-  ) : null
+export function StepInfo({ activeStep, nextStep, currentRound, totalRounds }: Props) {
+  if (!activeStep) return null
 
   return (
     <div className="mt-4 grid gap-y-8 text-center">
-      <p className="animate-pulse text-8xl text-green-500">{snap.activeStep.label}</p>
-      {snap.activeStep.equipment && (
-        <p className="text-5xl text-green-400">{snap.activeStep.equipment}</p>
+      <p className="animate-pulse text-8xl text-green-500">{activeStep.label}</p>
+      {activeStep.equipment && (
+        <p className="text-5xl text-green-400">{activeStep.equipment}</p>
       )}
-      {nextRoundBlock}
+      <p className="text-8xl">
+        next: {nextStep?.label ?? 'Done'}{' '}
+        {nextStep && (
+          <span className="text-6xl">
+            {formatNextDuration({
+              minutes: nextStep.minutes,
+              seconds: nextStep.seconds,
+            })}
+          </span>
+        )}
+      </p>
       <p className="text-4xl">
-        Round {Math.min(snap.activeIndex, snap.flatStepsLength)} of {snap.flatStepsLength}
+        Round {currentRound} of {totalRounds}
       </p>
     </div>
   )

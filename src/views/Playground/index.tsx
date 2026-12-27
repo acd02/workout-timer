@@ -43,7 +43,7 @@ function Playground() {
       case step === 'workout' && !!selectedEntry:
         return (
           <div className="flex flex-col gap-y-10 px-2 py-8">
-            <Timer workout={selectedEntry.workout} />
+            <Timer key={selectedWorkout} workout={selectedEntry.workout} />
           </div>
         )
 
