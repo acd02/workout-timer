@@ -6,10 +6,9 @@ import { useEffect, useEffectEvent, useId } from 'react'
 import { useSnapshot } from 'valtio'
 
 import { AnimatedProgress } from './AnimatedProgress'
-import { BASE_64_MP3 } from './constants'
 import { actions, state } from './store'
 
-const COMPLETION_SOUND = new Audio(`data:audio/mp3;base64,${BASE_64_MP3}`)
+const COMPLETION_SOUND = new Audio('/completion.mp3')
 
 export function MainTimer() {
   const snap = useSnapshot(state)

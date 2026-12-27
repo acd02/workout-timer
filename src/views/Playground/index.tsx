@@ -4,7 +4,7 @@ import { buttonGroup } from '@styles/button'
 import { objectKeys } from '@utils/object'
 import { SubmitEvent, useState } from 'react'
 
-import { ironCardioTwentyFive } from './workouts/IronCardioTwentyFive'
+import { ironCardioTwentyFive } from './workouts/ironCardioTwentyFive'
 import { allAboutBTabatas } from './workouts/allAboutBTabatas'
 import { bringOnTheBurpeesTabatas } from './workouts/bringOnTheBurpeesTabatas'
 import { emomB } from './workouts/emomB'

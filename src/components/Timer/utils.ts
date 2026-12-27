@@ -2,7 +2,7 @@ import type { Block } from './types'
 
 export function getTotalDurationSeconds(
   exercises: Block[],
-  prefixedStepDurationSecons: number
+  prefixedStepDurationSeconds: number
 ): number {
   const totalSeconds = exercises.reduce((acc, block) => {
     const blockSeconds = block.steps.reduce(
@@ -12,7 +12,7 @@ export function getTotalDurationSeconds(
     return acc + blockSeconds
   }, 0)
 
-  return totalSeconds + prefixedStepDurationSecons
+  return totalSeconds + prefixedStepDurationSeconds
 }
 
 export function formatNextDuration({
