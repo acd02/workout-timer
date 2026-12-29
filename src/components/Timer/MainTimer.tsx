@@ -1,58 +1,46 @@
 import { buttonGroup } from '@styles/button'
 import { useMeasure } from '@uidotdev/usehooks'
+import { mergeProps } from '@zag-js/react'
 import type * as timer from '@zag-js/timer'
 
 import { AnimatedProgress } from './AnimatedProgress'
-import type { TimerStatus } from './lib/reducer'
+import { unlockCompletionSound } from './lib/completionSound'
+import type { WorkoutAction, WorkoutApi } from './lib/machine'
 import { formatTwoDigits, msToMinAndSec } from './lib/time'
 
-type Control = 'start' | 'pause' | 'resume'
-
-/** The status in which each button is shown */
-const VISIBLE_WHEN: Record<Control, TimerStatus> = {
-  start: 'idle',
-  pause: 'running',
-  resume: 'paused',
-}
-
 interface Props {
-  api: timer.Api
-  controls: Record<Control, () => void>
-  status: TimerStatus
+  timerApi: timer.Api
+  workoutApi: WorkoutApi
   /** Time left in the step */
   currentMs: number
   /** Elapsed fraction of the step, between 0 and 1 */
   progress: number
-  /** Changes on every step, so the progress bar starts again from empty */
-  stepIndex: number
 }
 
-export function MainTimer({
-  api,
-  controls,
-  status,
-  currentMs,
-  progress,
-  stepIndex,
-}: Props) {
+export function MainTimer({ timerApi: api, workoutApi, currentMs, progress }: Props) {
   const [ref, { width, height }] = useMeasure()
   // zag's `formattedTime` rounds down, which would show 02 as soon as a 3s step starts
   const { minutes, seconds } = msToMinAndSec(currentMs)
 
-  // Keep zag's trigger attributes, but drive visibility from `status`: zag hides every
-  // button for a frame while it restarts between steps. Clicks go through `controls`,
-  // which drive the timer and update the state.
-  const getTriggerProps = (action: Control) => ({
-    ...api.getActionTriggerProps({ action }),
-    hidden: status !== VISIBLE_WHEN[action],
-    onClick: controls[action],
-  })
+  const getTriggerProps = (action: WorkoutAction) => {
+    const triggerProps = {
+      ...api.getActionTriggerProps({ action }),
+      ...workoutApi.getActionTriggerProps({ action }),
+    }
+
+    if (action === 'start')
+      return mergeProps<Partial<typeof triggerProps>>(triggerProps, {
+        onClick: unlockCompletionSound,
+      })
+
+    return triggerProps
+  }
 
   return (
     <div {...api.getRootProps()}>
       <div ref={ref} className="relative mx-auto aspect-5/1 max-w-[640px]">
         <AnimatedProgress
-          key={stepIndex}
+          key={workoutApi.activeIndex}
           width={width}
           height={height}
           progress={progress}
@@ -87,7 +75,10 @@ export function MainTimer({
             PAUSE
           </button>
           <button
-            className={buttonGroup({ part: 'middle', isActive: status === 'paused' })}
+            className={buttonGroup({
+              part: 'middle',
+              isActive: workoutApi.status === 'paused',
+            })}
             {...getTriggerProps('resume')}
           >
             RESUME

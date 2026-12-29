@@ -1,32 +1,73 @@
 import { useWakeLock } from '@hooks/useWakeLock'
-import { useMemo, useReducer } from 'react'
+import { normalizeProps, useMachine } from '@zag-js/react'
+import * as timer from '@zag-js/timer'
+import { useEffectEvent, useId, useLayoutEffect } from 'react'
 
 import { MainTimer } from './MainTimer'
 import { RemainingTimer } from './RemainingTimer'
 import { StepInfo } from './StepInfo'
-import { createInitialState, selectStepInfo, timerReducer } from './lib/reducer'
+import { playCompletionSound } from './lib/completionSound'
+import * as workoutMachine from './lib/machine'
+import { getStepMs } from './lib/time'
 import type { Workout } from './lib/types'
-import { useStepTimer } from './lib/useStepTimer'
+
+// Short ticks keep the progress bar smooth without animating it,
+// and pausing loses at most one tick
+const TICK_MS = 100
 
 interface Props {
   workout: Workout
 }
 
 /**
- * The state is built once from `workout`. Remount with a `key` to switch to another
- * workout.
+ * The workout is read once. Remount with a `key` to switch to another workout.
  */
 export function Timer({ workout }: Props) {
-  const [state, dispatch] = useReducer(timerReducer, workout, createInitialState)
-  // The timer re-renders on every tick, but the state only changes on step changes
-  const stepInfo = useMemo(() => selectStepInfo(state), [state])
-  const { api, controls, currentMs, remainingMs, progress } = useStepTimer(
-    state,
-    stepInfo,
-    dispatch
-  )
+  const id = useId()
 
-  const isDone = state.status === 'done'
+  const workoutService = useMachine(workoutMachine.machine, {
+    id,
+    workout,
+    onStatusChange({ status }) {
+      switch (status) {
+        case 'running':
+          if (timerApi.paused) return timerApi.resume()
+          return timerApi.start()
+
+        default:
+          return timerApi.pause()
+      }
+    },
+    onStepComplete: playCompletionSound,
+  })
+  const workoutApi = workoutMachine.connect(workoutService, normalizeProps)
+
+  const stepMs = workoutApi.activeStep ? getStepMs(workoutApi.activeStep) : 0
+
+  const timerService = useMachine(timer.machine, {
+    id,
+    countdown: true,
+    autoStart: false,
+    interval: TICK_MS,
+    startMs: stepMs,
+    onComplete: workoutApi.completeStep,
+  })
+  const timerApi = timer.connect(timerService, normalizeProps)
+  // Raw count behind `timerApi.time`
+  const currentMs = timerService.context.get('currentMs')
+
+  // zag restarts on its own when `startMs` changes, but not when two consecutive steps
+  // share the same duration, so restart explicitly on every step change. A layout
+  // effect, so the new step is never painted with the previous step's last second.
+  const restartStep = useEffectEvent(() => {
+    if (workoutApi.status === 'running') timerApi.restart()
+  })
+
+  useLayoutEffect(() => {
+    restartStep()
+  }, [workoutApi.activeIndex])
+
+  const isDone = workoutApi.status === 'done'
   useWakeLock(!isDone)
 
   if (isDone)
@@ -35,15 +76,13 @@ export function Timer({ workout }: Props) {
   return (
     <>
       <MainTimer
-        api={api}
-        controls={controls}
-        status={state.status}
+        timerApi={timerApi}
+        workoutApi={workoutApi}
         currentMs={currentMs}
-        progress={progress}
-        stepIndex={state.activeIndex}
+        progress={stepMs > 0 ? (stepMs - currentMs) / stepMs : 1}
       />
-      <StepInfo {...stepInfo} />
-      <RemainingTimer remainingMs={remainingMs} />
+      <StepInfo {...workoutApi} />
+      <RemainingTimer remainingMs={workoutApi.upcomingStepsMs + currentMs} />
     </>
   )
 }
