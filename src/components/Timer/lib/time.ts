@@ -41,6 +41,17 @@ const twoDigitsFormat = new Intl.NumberFormat(undefined, {
  */
 export const formatTwoDigits = (value: number) => twoDigitsFormat.format(value)
 
+/**
+ * Total duration of a workout in seconds: every step of every block, plus the prefixed
+ * step ("Getting Ready"), passed separately since it's not part of the blocks.
+ *
+ * @example
+ * const blocks = [{ equipment: 'Kettlebell', steps: [
+ *   { minutes: 0, seconds: 30, label: 'Cleans' },
+ *   { minutes: 1, seconds: 30, label: 'Rest' },
+ * ] }]
+ * getTotalDurationSeconds(blocks, 10) // 130
+ */
 export function getTotalDurationSeconds(
   exercises: Block[],
   prefixedStepDurationSeconds: number
@@ -56,6 +67,15 @@ export function getTotalDurationSeconds(
   return totalSeconds + prefixedStepDurationSeconds
 }
 
+/**
+ * Formats a step's duration in parentheses, for the "next" step label. Seconds are
+ * padded to two digits, and minutes are left out under a minute. Seconds aren't
+ * normalized: pass them below 60.
+ *
+ * @example
+ * formatNextDuration({ minutes: 0, seconds: 5 }) // "(05s)"
+ * formatNextDuration({ minutes: 1, seconds: 30 }) // "(1:30s)"
+ */
 export function formatNextDuration({
   minutes,
   seconds,

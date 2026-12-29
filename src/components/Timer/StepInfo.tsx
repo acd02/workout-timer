@@ -1,10 +1,7 @@
-import type { StepInfo as StepInfoProps } from './lib/reducer'
+import type { WorkoutApi } from './lib/machine'
 import { formatNextDuration } from './lib/time'
 
-type Props = Pick<
-  StepInfoProps,
-  'activeStep' | 'nextStep' | 'currentRound' | 'totalRounds'
->
+type Props = Pick<WorkoutApi, 'activeStep' | 'nextStep' | 'currentRound' | 'totalRounds'>
 
 export function StepInfo({ activeStep, nextStep, currentRound, totalRounds }: Props) {
   if (!activeStep) return null
