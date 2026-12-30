@@ -40,7 +40,7 @@ export function Timer({ workout }: Props) {
     },
     onStepComplete: playCompletionSound,
   })
-  const workoutApi = workoutMachine.connect(workoutService, normalizeProps)
+  const workoutApi = workoutMachine.connect(workoutService)
 
   const stepMs = workoutApi.activeStep ? getStepMs(workoutApi.activeStep) : 0
 
@@ -75,12 +75,7 @@ export function Timer({ workout }: Props) {
 
   return (
     <>
-      <MainTimer
-        timerApi={timerApi}
-        workoutApi={workoutApi}
-        currentMs={currentMs}
-        progress={stepMs > 0 ? (stepMs - currentMs) / stepMs : 1}
-      />
+      <MainTimer timerApi={timerApi} workoutApi={workoutApi} currentMs={currentMs} />
       <StepInfo {...workoutApi} />
       <RemainingTimer remainingMs={workoutApi.upcomingStepsMs + currentMs} />
     </>

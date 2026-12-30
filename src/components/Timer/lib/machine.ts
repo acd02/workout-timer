@@ -1,5 +1,4 @@
 import { type Service, createMachine, memo } from '@zag-js/core'
-import type { NormalizeProps, PropTypes } from '@zag-js/types'
 
 import { PREFIXED_STEP } from './constants'
 import { getStepMs } from './time'
@@ -10,8 +9,6 @@ import type { FlatStep, Workout } from './types'
  * -------------------------------------------------------------------------- */
 
 export type WorkoutStatus = 'idle' | 'running' | 'paused' | 'done'
-
-export type WorkoutAction = 'start' | 'pause' | 'resume'
 
 export interface WorkoutProps {
   id: string
@@ -149,17 +146,7 @@ export const machine = createMachine<WorkoutSchema>({
  * Connect
  * -------------------------------------------------------------------------- */
 
-/** The status in which each trigger is shown */
-const VISIBLE_WHEN: Record<WorkoutAction, WorkoutStatus> = {
-  start: 'idle',
-  pause: 'running',
-  resume: 'paused',
-}
-
-export function connect<T extends PropTypes>(
-  service: WorkoutService,
-  normalize: NormalizeProps<T>
-) {
+export function connect(service: WorkoutService) {
   const { state, send, context, computed } = service
   const status = state.get()
 
@@ -172,19 +159,9 @@ export function connect<T extends PropTypes>(
     totalRounds: computed('totalRounds'),
     upcomingStepsMs: computed('upcomingStepsMs'),
     completeStep: () => send({ type: 'STEP_ELAPSED' }),
-    /**
-     * Only `hidden` and `onClick`: spread over the timer's `getActionTriggerProps` to
-     * keep its attributes
-     */
-    getActionTriggerProps({ action }: { action: WorkoutAction }) {
-      return normalize.button({
-        hidden: status !== VISIBLE_WHEN[action],
-        onClick(event) {
-          if (event.defaultPrevented) return
-          send({ type: action.toUpperCase() as Uppercase<WorkoutAction> })
-        },
-      })
-    },
+    start: () => send({ type: 'START' }),
+    pause: () => send({ type: 'PAUSE' }),
+    resume: () => send({ type: 'RESUME' }),
   }
 }
 

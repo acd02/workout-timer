@@ -1,6 +1,6 @@
 import { Select } from '@components/Select'
 import { Timer } from '@components/Timer'
-import { buttonGroup } from '@styles/button'
+import { button } from '@styles/button'
 import { SubmitEvent, useState } from 'react'
 
 import { selectData, workoutsById } from './catalog'
@@ -28,11 +28,7 @@ function Playground() {
                   onValueChange={setSelectedWorkout}
                   data={selectData}
                 />
-                <button
-                  disabled={!selectedWorkout}
-                  className={buttonGroup({ part: 'middle' })}
-                  type="submit"
-                >
+                <button disabled={!selectedWorkout} className={button()} type="submit">
                   let's go
                 </button>
               </div>

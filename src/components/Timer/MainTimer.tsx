@@ -1,40 +1,44 @@
-import { buttonGroup } from '@styles/button'
+import { button } from '@styles/button'
 import { useMeasure } from '@uidotdev/usehooks'
-import { mergeProps } from '@zag-js/react'
 import type * as timer from '@zag-js/timer'
 
 import { AnimatedProgress } from './AnimatedProgress'
 import { unlockCompletionSound } from './lib/completionSound'
-import type { WorkoutAction, WorkoutApi } from './lib/machine'
+import type { WorkoutApi, WorkoutStatus } from './lib/machine'
 import { formatTwoDigits, msToMinAndSec } from './lib/time'
+
+/** The workout status in which each trigger is shown */
+const VISIBLE_WHEN = {
+  start: 'idle',
+  pause: 'running',
+  resume: 'paused',
+} as const satisfies Partial<Record<timer.TimerAction, WorkoutStatus>>
+
+/** The timer actions the workout handles: there's no reset or restart button */
+type Action = keyof typeof VISIBLE_WHEN
 
 interface Props {
   timerApi: timer.Api
   workoutApi: WorkoutApi
   /** Time left in the step */
   currentMs: number
-  /** Elapsed fraction of the step, between 0 and 1 */
-  progress: number
 }
 
-export function MainTimer({ timerApi: api, workoutApi, currentMs, progress }: Props) {
+export function MainTimer({ timerApi: api, workoutApi, currentMs }: Props) {
   const [ref, { width, height }] = useMeasure()
   // zag's `formattedTime` rounds down, which would show 02 as soon as a 3s step starts
   const { minutes, seconds } = msToMinAndSec(currentMs)
 
-  const getTriggerProps = (action: WorkoutAction) => {
-    const triggerProps = {
-      ...api.getActionTriggerProps({ action }),
-      ...workoutApi.getActionTriggerProps({ action }),
-    }
-
-    if (action === 'start')
-      return mergeProps<Partial<typeof triggerProps>>(triggerProps, {
-        onClick: unlockCompletionSound,
-      })
-
-    return triggerProps
-  }
+  // Keeps the timer's attributes, but the buttons drive the workout, which then drives
+  // the timer: `hidden` and `onClick` are replaced, not merged
+  const getTriggerProps = (action: Action) => ({
+    ...api.getActionTriggerProps({ action }),
+    hidden: workoutApi.status !== VISIBLE_WHEN[action],
+    onClick() {
+      if (action === 'start') unlockCompletionSound()
+      workoutApi[action]()
+    },
+  })
 
   return (
     <div {...api.getRootProps()}>
@@ -43,7 +47,8 @@ export function MainTimer({ timerApi: api, workoutApi, currentMs, progress }: Pr
           key={workoutApi.activeIndex}
           width={width}
           height={height}
-          progress={progress}
+          // zag's `progressPercent` is the fraction left when counting down
+          progress={1 - api.progressPercent}
         />
 
         <div
@@ -61,24 +66,15 @@ export function MainTimer({ timerApi: api, workoutApi, currentMs, progress }: Pr
       </div>
 
       <div className="mx-auto mt-8 w-fit">
-        <div className={buttonGroup({ part: 'wrapper' })} {...api.getControlProps()}>
-          <button
-            className={buttonGroup({ part: 'middle' })}
-            {...getTriggerProps('start')}
-          >
+        <div {...api.getControlProps()}>
+          <button className={button()} {...getTriggerProps('start')}>
             START
           </button>
-          <button
-            className={buttonGroup({ part: 'middle' })}
-            {...getTriggerProps('pause')}
-          >
+          <button className={button()} {...getTriggerProps('pause')}>
             PAUSE
           </button>
           <button
-            className={buttonGroup({
-              part: 'middle',
-              isActive: workoutApi.status === 'paused',
-            })}
+            className={button({ isActive: workoutApi.status === 'paused' })}
             {...getTriggerProps('resume')}
           >
             RESUME
