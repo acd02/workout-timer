@@ -3,6 +3,7 @@ import type { WorkoutEntry } from '../types'
 export default {
   name: 'Friday Fight Night',
   program: 'lean',
+  hidden: true,
   workout: {
     blocks: [
       {

@@ -3,6 +3,7 @@ import type { WorkoutEntry } from '../types'
 export default {
   name: 'Go Go Cardio',
   program: 'lean',
+  hidden: true,
   workout: {
     blocks: [
       {

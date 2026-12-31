@@ -3,6 +3,7 @@ import type { WorkoutEntry } from '../types'
 export default {
   name: 'For The Love Of Tabatas',
   program: 'lean',
+  hidden: true,
   workout: {
     blocks: [
       {

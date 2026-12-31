@@ -3,6 +3,7 @@ import type { WorkoutEntry } from '../types'
 export default {
   name: 'Bring On The Burpees Tabatas',
   program: 'lean',
+  hidden: true,
   workout: {
     blocks: [
       {

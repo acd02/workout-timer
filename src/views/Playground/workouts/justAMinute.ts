@@ -3,6 +3,7 @@ import type { WorkoutEntry } from '../types'
 export default {
   name: 'Just A Minute',
   program: 'lean',
+  hidden: true,
   workout: {
     blocks: [
       {

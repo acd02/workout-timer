@@ -3,6 +3,7 @@ import type { WorkoutEntry } from '../types'
 export default {
   name: 'Tabata Drills For Dubs',
   program: 'lean',
+  hidden: true,
   workout: {
     blocks: [
       {

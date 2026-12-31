@@ -7,9 +7,9 @@ export default {
   workout: {
     blocks: [
       {
-        equipment: '20kg KB',
+        equipment: 'KB',
         steps: [
-          { minutes: 1, seconds: 0, label: 'Clean / Press / Squat - 20kg KB' },
+          { minutes: 1, seconds: 0, label: 'Clean / Press / Squat - KB' },
           { minutes: 1, seconds: 0, label: 'Clean / Press / Squat' },
           { minutes: 1, seconds: 0, label: 'Clean / Press / Squat' },
           { minutes: 1, seconds: 0, label: 'Clean / Press / Squat' },

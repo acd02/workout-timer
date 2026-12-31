@@ -3,6 +3,7 @@ import type { WorkoutEntry } from '../types'
 export default {
   name: 'Lilac & Leaps',
   program: 'lean',
+  hidden: true,
   workout: {
     blocks: [
       {

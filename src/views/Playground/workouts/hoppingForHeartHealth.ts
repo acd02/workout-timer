@@ -3,6 +3,7 @@ import type { WorkoutEntry } from '../types'
 export default {
   name: 'Hopping For Heart Health',
   program: 'lean',
+  hidden: true,
   workout: {
     blocks: [
       {

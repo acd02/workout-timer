@@ -3,6 +3,7 @@ import type { WorkoutEntry } from '../types'
 export default {
   name: 'Turn Up The Heat',
   program: 'lean',
+  hidden: true,
   workout: {
     blocks: [
       {

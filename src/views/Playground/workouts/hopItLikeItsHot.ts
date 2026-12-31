@@ -3,6 +3,7 @@ import type { WorkoutEntry } from '../types'
 export default {
   name: "Hop It Like It's Hot",
   program: 'lean',
+  hidden: true,
   workout: {
     blocks: [
       {
