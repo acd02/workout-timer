@@ -6,7 +6,6 @@ export default {
   hidden: true,
   gear: 'KB',
   workout: {
-    prefixedStep: { minutes: 0, seconds: 10 },
     blocks: [
       {
         equipment: 'KB',

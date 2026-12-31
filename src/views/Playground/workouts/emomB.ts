@@ -5,7 +5,6 @@ export default {
   program: 'custom',
   gear: 'Resistance bands',
   workout: {
-    prefixedStep: { minutes: 0, seconds: 10 },
     blocks: [
       {
         equipment: 'Resistance bands',
