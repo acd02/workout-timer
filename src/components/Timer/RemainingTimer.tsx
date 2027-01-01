@@ -9,7 +9,7 @@ export function RemainingTimer({ remainingMs }: Props) {
 
   return (
     <div className="relative mx-auto max-w-[640px]">
-      <div className="flex justify-evenly rounded-md p-4 text-2xl tabular-nums md:text-6xl">
+      <div className="flex justify-evenly rounded-md p-4 text-6xl tabular-nums">
         {minutes >= 1 ? (
           <div>
             ~{formatTwoDigits(minutes)} <span className="text-sm">min</span>

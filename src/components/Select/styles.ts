@@ -8,7 +8,7 @@ export const cxLabel = cx(
 
 export const cxTrigger = cx(
   'grid grid-cols-1',
-  'min-w-[320px] rounded-md outline-1 -outline-offset-1 outline-gray-300',
+  'w-[320px] rounded-md outline-1 -outline-offset-1 outline-gray-300',
   'py-1.5 pr-2 pl-3',
   'bg-white',
   'cursor-default',
