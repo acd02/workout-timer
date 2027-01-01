@@ -35,7 +35,7 @@ export function MainTimer({ timerApi: api, workoutApi, currentMs }: Props) {
     ...api.getActionTriggerProps({ action }),
     hidden: workoutApi.status !== VISIBLE_WHEN[action],
     onClick() {
-      if (action === 'start') unlockCompletionSound()
+      if (action !== 'pause') unlockCompletionSound()
       workoutApi[action]()
     },
   })
