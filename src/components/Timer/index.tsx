@@ -71,7 +71,11 @@ export function Timer({ workout }: Props) {
   useWakeLock(!isDone)
 
   if (isDone)
-    return <div className="mt-20 h-1/4 animate-bounce text-center text-8xl">🎉</div>
+    return (
+      <div className="mt-20 h-1/4 animate-bounce text-center text-3xl md:text-8xl">
+        🎉
+      </div>
+    )
 
   return (
     <>

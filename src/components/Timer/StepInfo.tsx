@@ -8,14 +8,16 @@ export function StepInfo({ activeStep, nextStep, currentRound, totalRounds }: Pr
 
   return (
     <div className="mt-4 grid gap-y-8 text-center">
-      <p className="animate-pulse text-8xl text-green-500">{activeStep.label}</p>
+      <p className="animate-pulse text-3xl text-green-500 md:text-8xl">
+        {activeStep.label}
+      </p>
       {activeStep.equipment && (
         <p className="text-5xl text-green-400">{activeStep.equipment}</p>
       )}
-      <p className="text-8xl">
+      <p className="text-3xl md:text-8xl">
         next: {nextStep?.label ?? 'Done'}{' '}
         {nextStep && (
-          <span className="text-6xl">
+          <span className="text-2xl md:text-6xl">
             {formatNextDuration({
               minutes: nextStep.minutes,
               seconds: nextStep.seconds,
